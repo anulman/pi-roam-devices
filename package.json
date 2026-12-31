@@ -2,7 +2,9 @@
 	"name": "pi-roam-devices",
 	"version": "0.1.1",
 	"type": "module",
-	"private": true,
+	"description": "Attached browser profiles for Pi Roam sessions. Receipt tools require a compatible host.",
+	"keywords": ["pi-roam-plugin"],
+	"files": ["plugin.json", "tsconfig.json", "*.ts", "*.tsx"],
 	"peerDependencies": {
 		"@earendil-works/pi-roam": "1.12.0"
 	},
