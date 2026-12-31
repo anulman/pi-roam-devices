@@ -50,7 +50,7 @@ export default defineFacet((host, self) => {
 	async function query(
 		api: ToolExecutionApi,
 		context: Context,
-		ask: { query: string } | { deviceId: string } | { personId?: PersonId },
+		ask: { attachment: string } | { query: string } | { deviceId: string } | { personId?: PersonId },
 	) {
 		try {
 			const durable = current?.();
@@ -74,6 +74,7 @@ export default defineFacet((host, self) => {
 			const { session, personId: person, signInId: signIn, value: token } = input;
 			const result = await chord<boolean | number | Device[]>(async (ctx) => {
 				const ref = await ctx.get(Verification, { session, person });
+				if ("attachment" in ask) return ask.attachment === token && ref.attached({ signIn, token }, ctx);
 				if ("query" in ask) return ref.mine({ query: ask.query, signIn, token }, ctx);
 				if ("deviceId" in ask) return ref.matches({ deviceId: ask.deviceId, token, signIn }, ctx);
 				return ref.count({ personId: ask.personId ?? person }, ctx);
@@ -83,8 +84,10 @@ export default defineFacet((host, self) => {
 			return;
 		}
 	}
-	async function matches(api: ToolExecutionApi, context: Context, deviceId: string) {
-		return uuid(deviceId) && (await query(api, context, { deviceId })) === true;
+	async function matches(api: ToolExecutionApi, context: Context, target: string | { attachment: string }) {
+		if (typeof target === "string") return uuid(target) && (await query(api, context, { deviceId: target })) === true;
+		const attachment = target?.attachment;
+		return uuid(attachment) && (await query(api, context, { attachment })) === true;
 	}
 	async function mine(api: ToolExecutionApi, context: Context, text: string) {
 		const result = await query(api, context, { query: text });

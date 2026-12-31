@@ -76,6 +76,7 @@ export default defineFacet((host) => {
 		({ session, person }) => ({
 			mine: async (input) =>
 				leases.origin(session, person, input) ? search(leases.mine(session, person), input.query) : [],
+			attached: async (input) => leases.origin(session, person, input) !== undefined,
 			matches: async (input) => leases.origin(session, person, input) === input.deviceId,
 			count: async ({ personId }) => leases.count(session, personId),
 		}),

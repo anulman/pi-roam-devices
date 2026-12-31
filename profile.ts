@@ -31,6 +31,7 @@ export function defaultName(ua: string, platform: string): string {
 }
 
 export type Profile = {
+	revision?: string;
 	deviceId: string;
 	nickname: string;
 	disconnected: boolean;
@@ -58,7 +59,9 @@ export function profile(key: string, edit?: Edit, page = window): Promise<Profil
 					}
 				: JSON.parse(raw);
 		const { deviceId, disconnected, nickname } = { ...current, ...edit };
+		const revision = edit ? page.crypto.randomUUID() : current.revision;
 		if (
+			(revision !== undefined && typeof revision !== "string") ||
 			typeof deviceId !== "string" ||
 			!/^[a-f\d]{8}-[a-f\d]{4}-4[a-f\d]{3}-[89ab][a-f\d]{3}-[a-f\d]{12}$/.test(deviceId) ||
 			typeof disconnected !== "boolean" ||
@@ -67,7 +70,7 @@ export function profile(key: string, edit?: Edit, page = window): Promise<Profil
 		) {
 			throw new Error("Invalid device settings");
 		}
-		const result = { deviceId, nickname: nickname.trim(), disconnected };
+		const result = { deviceId, nickname: nickname.trim(), disconnected, ...(revision !== undefined && { revision }) };
 		if (raw === null || edit) storage.setItem(key, JSON.stringify(result));
 		return result;
 	});

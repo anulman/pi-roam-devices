@@ -46,10 +46,17 @@ test("concurrent tabs share one scoped UUID; edits, disconnect and reset persist
 	assert.notEqual(one.deviceId, (await profile(profileKey("else", "owner"), undefined, page)).deviceId);
 	assert.notEqual(one.deviceId, (await profile(profileKey("session", "other"), undefined, page)).deviceId);
 	await profile(key, { nickname: "  Studio iMac  " }, page);
-	await profile(key, { disconnected: true }, page);
-	assert.deepEqual(await profile(key, undefined, page), { ...one, nickname: "Studio iMac", disconnected: true });
+	const { revision } = await profile(key, { disconnected: true }, page);
+	assert.deepEqual(await profile(key, undefined, page), {
+		...one,
+		nickname: "Studio iMac",
+		disconnected: true,
+		revision,
+	});
 	await profile(key, { nickname: "" }, page);
-	assert.deepEqual(await profile(key, { disconnected: false }, page), one);
+	const again = await profile(key, { disconnected: false }, page);
+	assert.notEqual(again.revision, revision);
+	assert.deepEqual(again, { ...one, revision: again.revision });
 	values.clear();
 	assert.notEqual(one.deviceId, (await profile(key, undefined, page)).deviceId);
 });

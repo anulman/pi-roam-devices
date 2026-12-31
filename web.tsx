@@ -27,6 +27,8 @@ import {
 } from "@earendil-works/pi-roam/v1/web/transcript";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { connection, type Status } from "./connection.ts";
+import { Attachment } from "./contract.web.ts";
+import { attachment } from "./guard.ts";
 import { Directory, devicesPlugin } from "./plugin.ts";
 import { capture, defaultName, type Edit, profile, profileKey, validNickname } from "./profile.ts";
 
@@ -49,9 +51,11 @@ type Binding = Status & {
 	update(edit: Edit): void;
 };
 
-export default defineFacet((_host, self) => {
+export default defineFacet((host, self) => {
 	const bindings = new Map<symbol, Binding>();
-	let mounted = 0;
+
+	const guard = attachment(bindings, (key) => window.localStorage.getItem(key));
+	host.serve(Attachment, { compose: () => ({ current: guard.current }) });
 	const listeners = new Set<() => void>();
 	function subscribe(listener: () => void) {
 		listeners.add(listener);
@@ -63,7 +67,7 @@ export default defineFacet((_host, self) => {
 		for (const listener of listeners) listener();
 	}
 	const send = Reflect.get(sessions, "SendProvenance");
-	if (send) self.contribute(send, () => (mounted === 1 ? capture(bindings, Date.now()) : undefined));
+	if (send) self.contribute(send, () => (guard.single() ? capture(bindings, Date.now()) : undefined));
 	self.contribute(Translations, messages.translations);
 	command(self, show);
 	self.contribute(SessionParts, [
@@ -80,9 +84,9 @@ export default defineFacet((_host, self) => {
 	function Commands({ session, open }: SideCommandsProps<undefined>) {
 		useCommand(show, () => open());
 		useEffect(() => {
-			mounted++;
+			guard.frames(1);
 			return () => {
-				mounted--;
+				guard.frames(-1);
 			};
 		}, []);
 		const me = useMe();
@@ -105,6 +109,7 @@ export default defineFacet((_host, self) => {
 					attach: (deviceId, name) => remote.attach({ deviceId, name }, context()),
 					detach: (token) => remote.detach({ token }, context()),
 					publish(status) {
+						if (!status.token || status.token !== bindings.get(id)?.token) guard.invalidate();
 						bindings.set(id, {
 							session,
 							person,
