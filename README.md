@@ -1,6 +1,12 @@
 # Devices
 
-`anulman.devices` is a private, standalone Pi Roam plugin. It counts attached browser profiles in **one session**. A profile is not a physical machine, speaker or account. It cannot play audio, route messages, grant access or execute commands.
+`anulman.devices` is a standalone Pi Roam plugin. It counts attached browser profiles in **one session**. A profile is not a physical machine, speaker or account. It cannot play audio, route messages, grant access or execute commands.
+
+## Install from Git
+
+In Pi Roam 1.12.0, choose **Plugins → Add plugin** and enter `https://github.com/anulman/pi-roam-devices@FULL_COMMIT_SHA` with the reviewed 40-character commit. Use matched, freshly loaded pages and workers. This is an [MIT](LICENSE) Git plugin. `private: true` prevents accidental npm publication.
+
+Stock Pi supports the pane and directory. The origin checks and receipt tools require a host with generic submission hooks. Read the privacy limits below before enabling: participants can learn presence counts, and chat arguments may persist.
 
 ## Try it in a disposable Pi
 
@@ -41,11 +47,12 @@ The web facet contributes only an ephemeral reference via `SendProvenance`, neve
 
 ## Reproduce
 
-Standalone original source, no copied host implementation, remote publication or production changes. Host: MIT Earendil Pi Roam 1.12.0, `apps/roam` from https://github.com/earendil-works/pi at `145f6b3a1f9239e82e587ad60a17290227ae1b55` (no submodules). Retain upstream LICENSE, third-party notices and package licenses with any host redistribution. No host distributed here. The `1.12.0` peer alone **does not** supply receipts. Full target: local three-topic generic candidate `99e11e36ac5232161295496135567bbc17003a0e`, tree `12086c37a5b02e98c4f21f5054e5b9f76c3fbcf6` (`scope.diff` SHA-256 `41f706be3984375457fba8e8ae7fed19415de4a0f16353d9c3f5ab6e4ae8e68c`). Use its verified, already-built replay with matching workspace dependencies, not a live installation. No further core changes. Stock can run the pane and directory but lacks receipt tools; worker registry queries fail closed. Type-check against the candidate. Use matched web/worker builds for the host contract.
+Standalone original source, no copied host implementation. Host: MIT Earendil Pi Roam 1.12.0, `apps/roam` from https://github.com/earendil-works/pi at `145f6b3a1f9239e82e587ad60a17290227ae1b55` (no submodules). Retain upstream LICENSE, third-party notices and package licenses with any host redistribution. No host distributed here. The `1.12.0` peer alone **does not** supply receipts. Full target: local three-topic generic candidate `99e11e36ac5232161295496135567bbc17003a0e`, tree `12086c37a5b02e98c4f21f5054e5b9f76c3fbcf6` (`scope.diff` SHA-256 `41f706be3984375457fba8e8ae7fed19415de4a0f16353d9c3f5ab6e4ae8e68c`). Use its verified, already-built replay with matching workspace dependencies, not a live installation. No further core changes. Stock can run the pane and directory but lacks receipt tools; worker registry queries fail closed. Type-check against the candidate. Use matched web/worker builds for the host contract.
 
 ```sh
-git clone devices.bundle devices
+git clone https://github.com/anulman/pi-roam-devices.git devices
 cd devices
+git checkout --detach FULL_COMMIT_SHA
 ./verify.sh /path/to/built-host-repository
 ```
 

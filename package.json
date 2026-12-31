@@ -5,5 +5,7 @@
 	"private": true,
 	"peerDependencies": {
 		"@earendil-works/pi-roam": "1.12.0"
-	}
+	},
+	"license": "MIT",
+	"repository": "github:anulman/pi-roam-devices"
 }
