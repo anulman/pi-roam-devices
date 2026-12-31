@@ -1,0 +1,7 @@
+{
+	"name": "anulman.devices",
+	"title": "Devices",
+	"version": "0.1.0",
+	"description": "Attached browser profiles in this session: counts, private search and advisory origin matching.",
+	"requires": ["pi.harness", "pi.sessions", "pi.sign-in", "pi.transcript"]
+}
