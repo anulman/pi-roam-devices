@@ -2,9 +2,25 @@
 
 `anulman.devices` is a standalone Pi Roam plugin. It counts attached browser profiles in **one session**. A profile is not a physical machine, speaker or account. It cannot play audio, route messages, grant access or execute commands.
 
-## Install from Git
+## Constellation
 
-In Pi Roam 1.12.0, choose **Plugins → Add plugin** and enter `https://github.com/anulman/pi-roam-devices@FULL_COMMIT_SHA` with the reviewed 40-character commit. Use matched, freshly loaded pages and workers. This is an [MIT](LICENSE) Git plugin. `private: true` prevents accidental npm publication.
+- [Music](https://github.com/anulman/pi-roam-music#getting-started) — start here for setup, your library and the queue.
+- [Audio](https://github.com/anulman/pi-roam-audio) — runs the browser player. Its adapter contract is the architecture reference.
+- [Voice](https://github.com/anulman/pi-roam-voice) — sends speech as chat messages and reads replies aloud.
+- [Devices](https://github.com/anulman/pi-roam-devices) — counts connected browser profiles and helps match a request to its page.
+- [PlugDebug](https://github.com/anulman/pi-roam-plug-debug) — collects short event timelines on request for compatible plugins.
+
+In Pi Roam’s Docs tools, read the installed READMEs by name: `anulman.music`, `anulman.audio`, `badlogic.voice`, `anulman.devices`, `anulman.debug`. The links above point to current guides, not install pins.
+
+## Do I need Devices?
+
+Not to play from the music note or grant a personal library to a chat. For [Music’s same-page chat controls](https://github.com/anulman/pi-roam-music#getting-started), use Devices **and** a host with both submission hooks. Disconnecting stops that route, not library access. Revoke library access in Music separately.
+
+## Install
+
+In Pi Roam 1.12.0, choose **Plugins → Add plugin** and enter `https://github.com/anulman/pi-roam-devices@e3d1ae42e9cd94b381cbd621c9a03d87efeeb290` for the public Music recipe. Use matched, freshly loaded pages and workers. This is an [MIT](LICENSE) plugin.
+
+The npm source expression for this release line is `npm:pi-roam-devices@^0.1.1`. Check release availability before using it instead of Git. Install only one copy. Pi checks for updates; installation is manual.
 
 Stock Pi supports the pane and directory. The origin checks and receipt tools require a host with generic submission hooks. Read the privacy limits below before enabling: participants can learn presence counts, and chat arguments may persist.
 
@@ -25,7 +41,7 @@ Stock Pi supports the pane and directory. The origin checks and receipt tools re
 
 ## Request-scoped use
 
-On the candidate the **main agent** has `devices_count({personId?})` (default: authenticated sender; number or `unavailable`) and `devices_match({deviceId})` (text `true` or `false` only). No action tool. A device ID is never returned by the plugin to the model. **Arguments, user text, model output and tool answers are shared and may persist.** Do not ask for private IDs in chat. Use match only with an ID the person has already chosen to disclose. Do not expose a private list even in a session currently read by just one person; it could be shared later. Counts can reveal presence to participants. Use Disconnect or omit the plugin if that is undesirable.
+On the [host candidate](#reproduce) the **main agent** has `devices_count({personId?})` (default: authenticated sender; number or `unavailable`) and `devices_match({deviceId})` (text `true` or `false` only). No action tool. A device ID is never returned by the plugin to the model. **Arguments, user text, model output and tool answers are shared and may persist.** Do not ask for private IDs in chat. Use match only with an ID the person has already chosen to disclose. Do not expose a private list even in a session currently read by just one person; it could be shared later. Counts can reveal presence to participants. Use Disconnect or omit the plugin if that is undesirable.
 
 A trusted worker plugin can depend on `anulman.devices` and use the `Origin` v1 token in `contract.worker.ts` (share the declaration and `plugin.ts` at the same pin). Example inside its tool, with the real worker runtime, tool API and context:
 
